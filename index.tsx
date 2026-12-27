@@ -29,10 +29,16 @@ const Col = styled.div`
 `
 
 const basicObserverCallback: Dispatcher<APIBasic> = async (dispatch, current, previous) => {
+  // At login only the member id is known, the nickname comes later with the port data
+  if (current.api_nickname) {
+    magicManager.nickname = current.api_nickname
+  }
   if (current.api_member_id !== previous?.api_member_id) {
     const memberId = parseInt(current.api_member_id)
     const archive = await getAchieveData(memberId)
-    magicManager.initialize(archive.magic, current.api_nickname, memberId)
+    // Read it again, it may have arrived while the archive was loading
+    const nickname = basicSelector(store.getState())?.api_nickname ?? ''
+    magicManager.initialize(archive.magic, nickname, memberId)
     dispatch({
       type: '@@poi-plugin-senka-calc/initialize',
       archive,
